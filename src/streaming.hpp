@@ -169,6 +169,14 @@ public:
     // surface via drain_events()). Drains the returned-words queue.
     std::vector<Word> drain_words();
 
+    // Expose the mutable trailing word without committing it.
+    const Word* pending_word() const {
+        return words_finalized_ < words_.size()
+            ? &words_[words_finalized_]
+            : nullptr;
+    }
+
+
     // Streaming chunk schedule (delegated from the encoder), so the caller can
     // window the mel exactly like test_streaming_encoder.
     int chunk_size_first() const { return enc_.chunk_size_first(); }

@@ -1598,6 +1598,14 @@ extern "C" char* parakeet_capi_stream_feed_json(parakeet_stream* s,
         std::vector<pk::EouEvent> events = s->sess->drain_events();
         std::vector<pk::Word> words = s->sess->drain_words();
         std::string json = stream_json(delta, eou, eob, stream_frame_sec(s), events, words);
+        // Additive JSON field; preserve the existing ABI.
+        json.pop_back();
+        json += ",\"pending\":[";
+        if (const auto* word = s->sess->pending_word()) {
+            pk::append_json_string(json, word->text);
+        }
+        json += "]}";
+
         s->ctx->last_error.clear();
         char* out = dup_to_c(json);
         if (!out) { s->ctx->last_error = "out of memory"; return nullptr; }
