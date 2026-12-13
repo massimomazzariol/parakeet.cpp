@@ -1604,7 +1604,12 @@ extern "C" char* parakeet_capi_stream_feed_json(parakeet_stream* s,
         if (const auto* word = s->sess->pending_word()) {
             pk::append_json_string(json, word->text);
         }
-        json += "]}";
+        json += "]";
+        if (const auto* word = s->sess->pending_word()) {
+            json += ",\"pending_meta\":";
+            json += stream_json("", 0, 0, stream_frame_sec(s), {}, std::vector<pk::Word>{*word});
+        }
+        json += "}";
 
         s->ctx->last_error.clear();
         char* out = dup_to_c(json);
